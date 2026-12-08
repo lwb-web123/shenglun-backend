@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>申论备考全流程管家 — AI Agent 毕业设计展示</title>
+<style>
+/* SECTION: reset */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e1a;--surface:#111827;--card:#1a2236;--border:#2a3456;
+  --text:#e2e8f0;--text2:#94a3b8;--accent:#3b82f6;--accent2:#06b6d4;
+  --green:#10b981;--orange:#f59e0b;--pink:#ec4899;--purple:#8b5cf6;
+  --radius:12px;--shadow:0 4px 24px rgba(0,0,0,.4);
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+
+/* SECTION: nav */
+.topnav{position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(10,14,26,.85);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);padding:0 24px;height:56px;
+  display:flex;align-items:center;justify-content:space-between}
+.topnav .logo{font-weight:700;font-size:1.1rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.topnav .links{display:flex;gap:20px}
+.topnav .links a{color:var(--text2);font-size:.875rem;transition:color .2s}
+.topnav .links a:hover{color:var(--text)}
+@media(max-width:640px){.topnav .links{display:none}}
+
+/* SECTION: hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:80px 24px 60px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;width:600px;height:600px;
+  background:radial-gradient(circle,rgba(59,130,246,.15),transparent 70%);
+  top:-100px;right:-100px;pointer-events:none}
+.hero::after{content:'';position:absolute;width:500px;height:500px;
+  background:radial-gradient(circle,rgba(6,182,212,.12),transparent 70%);
+  bottom:-80px;left:-80px;pointer-events:none}
+.hero .badge{display:inline-block;padding:6px 16px;border-radius:20px;
+  background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);
+  color:var(--accent);font-size:.85rem;margin-bottom:24px}
+.hero h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:800;
+  line-height:1.2;margin-bottom:16px;
+  background:linear-gradient(135deg,#fff,var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero .sub{font-size:clamp(1rem,2vw,1.25rem);color:var(--text2);
+  max-width:640px;margin-bottom:40px}
+.hero .cta{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.hero .cta a{padding:12px 28px;border-radius:8px;font-weight:600;
+  transition:transform .2s,box-shadow .2s}
+.hero .cta a:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(59,130,246,.3)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn-outline{border:1px solid var(--border);color:var(--text2)}
+
+/* SECTION: common */
+section{padding:80px 24px}
+.section-title{text-align:center;margin-bottom:48px}
+.section-title h2{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:700;margin-bottom:8px}
+.section-title p{color:var(--text2);max-width:560px;margin:0 auto}
+.container{max-width:1100px;margin:0 auto}
+
+/* SECTION: arch */
+.arch-grid{display:grid;grid-template-columns:1fr;gap:24px}
+@media(min-width:768px){.arch-grid{grid-template-columns:1fr 1fr}}
+.arch-box{background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:24px;position:relative;overflow:hidden}
+.arch-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.arch-box.blue::before{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.arch-box.green::before{background:linear-gradient(90deg,var(--green),#34d399)}
+.arch-box.purple::before{background:linear-gradient(90deg,var(--purple),var(--pink))}
+.arch-box.orange::before{background:linear-gradient(90deg,var(--orange),#fb923c)}
+.arch-box h3{font-size:1.1rem;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.arch-box ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.arch-box li{color:var(--text2);font-size:.9rem;padding-left:20px;position:relative}
+.arch-box li::before{content:'';position:absolute;left:0;top:8px;width:8px;height:8px;
+  border-radius:50%;background:var(--accent)}
+.arch-box.green li::before{background:var(--green)}
+.arch-box.purple li::before{background:var(--purple)}
+.arch-box.orange li::before{background:var(--orange)}
+
+/* SECTION: modules */
+.modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.mod-card{background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:0;overflow:hidden;cursor:pointer;
+  transition:transform .3s,box-shadow .3s}
+.mod-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.mod-card .head{padding:20px 20px 16px;display:flex;align-items:center;gap:14px}
+.mod-card .icon{width:48px;height:48px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.mod-card .head h3{font-size:1.05rem;font-weight:600}
+.mod-card .head .tag{font-size:.75rem;padding:2px 8px;border-radius:4px;
+  display:inline-block;margin-top:4px}
+.mod-card .body{padding:0 20px 20px;color:var(--text2);font-size:.9rem;
+  display:none;border-top:1px solid var(--border);margin-top:0;padding-top:16px}
+.mod-card.open .body{display:block}
+.mod-card .trigger{padding:0 20px 12px;font-size:.8rem;color:var(--text2)}
+.mod-card .arrow{margin-left:auto;transition:transform .3s;color:var(--text2);font-size:1.2rem}
+.mod-card.open .arrow{transform:rotate(180deg)}
+
+/* icon colors */
+.ic-blue{background:rgba(59,130,246,.15);color:var(--accent)}
+.ic-green{background:rgba(16,185,129,.15);color:var(--green)}
+.ic-orange{background:rgba(245,158,11,.15);color:var(--orange)}
+.ic-pink{background:rgba(236,72,153,.15);color:var(--pink)}
+.ic-purple{background:rgba(139,92,246,.15);color:var(--purple)}
+.ic-cyan{background:rgba(6,182,212,.15);color:var(--accent2)}
+.ic-red{background:rgba(239,68,68,.15);color:#ef4444}
+.tag-blue{background:rgba(59,130,246,.15);color:var(--accent)}
+.tag-green{background:rgba(16,185,129,.15);color:var(--green)}
+.tag-orange{background:rgba(245,158,11,.15);color:var(--orange)}
+.tag-pink{background:rgba(236,72,153,.15);color:var(--pink)}
+.tag-purple{background:rgba(139,92,246,.15);color:var(--purple)}
+.tag-cyan{background:rgba(6,182,212,.15);color:var(--accent2)}
+.tag-red{background:rgba(239,68,68,.15);color:#ef4444}
+
+/* SECTION: demo */
+.demo-wrap{max-width:700px;margin:0 auto;background:var(--card);
+  border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.demo-header{background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(6,182,212,.2));
+  padding:16px 20px;display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid var(--border)}
+.demo-header .dot{width:10px;height:10px;border-radius:50%;background:var(--green)}
+.demo-header span{font-weight:600;font-size:.95rem}
+.demo-chat{padding:20px;display:flex;flex-direction:column;gap:16px;min-height:320px}
+.msg{max-width:85%;padding:12px 16px;border-radius:16px;font-size:.9rem;
+  line-height:1.6;animation:fadeIn .5s ease}
+.msg.user{align-self:flex-end;background:var(--accent);color:#fff;
+  border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--surface);
+  border:1px solid var(--border);border-bottom-left-radius:4px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.demo-btns{padding:16px 20px;border-top:1px solid var(--border);
+  display:flex;gap:8px;flex-wrap:wrap}
+.demo-btns button{padding:8px 16px;border-radius:8px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text2);cursor:pointer;font-size:.85rem;
+  transition:background .2s,color .2s}
+.demo-btns button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.demo-btns button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* SECTION: flow */
+.flow-timeline{position:relative;max-width:700px;margin:0 auto}
+.flow-timeline::before{content:'';position:absolute;left:20px;top:0;bottom:0;
+  width:2px;background:linear-gradient(to bottom,var(--accent),var(--accent2),var(--green))}
+.flow-step{display:flex;gap:20px;margin-bottom:32px;position:relative}
+.flow-step .num{width:40px;height:40px;border-radius:50%;
+  background:var(--card);border:2px solid var(--accent);display:flex;
+  align-items:center;justify-content:center;font-weight:700;
+  font-size:.9rem;flex-shrink:0;z-index:1}
+.flow-step .content{background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 20px;flex:1}
+.flow-step .content h4{font-size:1rem;margin-bottom:6px}
+.flow-step .content p{color:var(--text2);font-size:.875rem}
+
+/* SECTION: tech */
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.tech-item{background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;text-align:center;
+  transition:transform .2s}
+.tech-item:hover{transform:translateY(-2px)}
+.tech-item .tech-icon{font-size:2rem;margin-bottom:8px}
+.tech-item h4{font-size:.95rem;margin-bottom:4px}
+.tech-item p{color:var(--text2);font-size:.8rem}
+
+/* SECTION: innovation */
+.inno-list{display:flex;flex-direction:column;gap:16px;max-width:800px;margin:0 auto}
+.inno-item{background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px 24px;
+  border-left:4px solid var(--accent)}
+.inno-item:nth-child(2){border-left-color:var(--green)}
+.inno-item:nth-child(3){border-left-color:var(--purple)}
+.inno-item:nth-child(4){border-left-color:var(--orange)}
+.inno-item h4{font-size:1rem;margin-bottom:6px}
+.inno-item p{color:var(--text2);font-size:.9rem}
+
+/* SECTION: radar */
+.radar-wrap{max-width:600px;margin:0 auto;text-align:center}
+.radar-svg{width:100%;max-width:400px;margin:0 auto}
+.radar-legend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}
+.radar-legend span{font-size:.85rem;color:var(--text2);display:flex;align-items:center;gap:6px}
+.radar-legend .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+/* SECTION: footer */
+.footer{text-align:center;padding:40px 24px;color:var(--text2);font-size:.85rem;
+  border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<!-- SECTION: nav -->
+<nav class="topnav">
+  <div class="logo">申论备考管家</div>
+  <div class="links">
+    <a href="#arch">系统架构</a>
+    <a href="#modules">功能模块</a>
+    <a href="#demo">交互演示</a>
+    <a href="#flow">工作流</a>
+    <a href="#tech">技术栈</a>
+  </div>
+</nav>
+
+<!-- SECTION: hero -->
+<section class="hero">
+  <div class="badge">毕业设计 · AI Agent 应用</div>
+  <h1>申论备考全流程管家</h1>
+  <p class="sub">基于大语言模型 Agent 架构，覆盖入班诊断、个性化学习计划、每日练习推送、弱项专练、考前冲刺、热点话题整理和模考安排的省考申论智能备考系统。</p>
+  <div class="cta">
+    <a href="#demo" class="btn-primary" data-primary-action>体验演示</a>
+    <a href="#arch" class="btn-outline">查看架构</a>
+  </div>
+</section>
+
+<!-- SECTION: arch -->
+<section id="arch">
+  <div class="container">
+    <div class="section-title">
+      <h2>系统架构</h2>
+      <p>管理层与评分层分离，复用专业评分引擎，专注备考策略</p>
+    </div>
+    <div class="arch-grid">
+      <div class="arch-box blue">
+        <h3>🧠 备考管理层（本技能）</h3>
+        <ul>
+          <li>入班诊断 — 五大题型能力定位</li>
+          <li>学习计划 — 自适应周/月计划生成</li>
+          <li>每日推送 — 动态调整练习内容</li>
+          <li>弱项专练 — 六种失分模式识别</li>
+          <li>考前冲刺 — 倒计时策略引擎</li>
+          <li>热点话题 — 省考话题卡片生成</li>
+          <li>模考安排 — 全真模拟与复盘</li>
+        </ul>
+      </div>
+      <div class="arch-box green">
+        <h3>📝 评分引擎层（已有技能）</h3>
+        <ul>
+          <li>材料精读与题干深度拆解</li>
+          <li>原子要点池建立与覆盖映射</li>
+          <li>五档定档制评分 + 逐点计分</li>
+          <li>参考答案校准与争议处理</li>
+          <li>二稿对比与学情追踪</li>
+          <li>SQLite 状态持久化</li>
+          <li>学习者画像生成</li>
+        </ul>
+      </div>
+      <div class="arch-box purple">
+        <h3>📊 数据流</h3>
+        <ul>
+          <li>用户作答 → 评分引擎批改</li>
+          <li>评分数据 → 弱项模式识别</li>
+          <li>弱项数据 → 推送策略调整</li>
+          <li>历史记录 → 学情报告生成</li>
+          <li>模考结果 → 计划自适应更新</li>
+        </ul>
+      </div>
+      <div class="arch-box orange">
+        <h3>🔗 外部能力</h3>
+        <ul>
+          <li>网络搜索 — 热点话题数据采集</li>
+          <li>长期记忆 — 用户画像持久化</li>
+          <li>文件管理 — 计划/报告/卡片归档</li>
+          <li>定时任务 — 每日练习推送</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: modules -->
+<section id="modules" style="background:var(--surface)">
+  <div class="container">
+    <div class="section-title">
+      <h2>八大功能模块</h2>
+      <p>点击展开查看每个模块的详细设计与交互逻辑</p>
+    </div>
+    <div class="modules" id="modGrid">
+
+      <div class="mod-card" data-mod="diag">
+        <div class="head">
+          <div class="icon ic-blue">📊</div>
+          <div><h3>入班诊断</h3><span class="tag tag-blue">能力定位</span></div>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="trigger">触发词：诊断 / 摸底 / 看看水平</div>
+        <div class="body">
+          <p><strong>流程：</strong>询问基本情况 → 五大题型诊断测试 → 调用评分引擎批改 → 输出能力雷达图 + 阶段判定。</p>
+          <p style="margin-top:8px"><strong>产出：</strong>题型得分雷达、当前阶段判定、最弱题型识别、短/中/长期建议路径。</p>
+          <p style="margin-top:8px"><strong>设计要点：</strong>申发论述只要求写总论点+分论点（不写全文），快速判断立意能力，降低诊断时间成本。</p>
+        </div>
+      </div>
+
+      <div class="mod-card" data-mod="plan">
+        <div class="head">
+          <div class="icon ic-green">📅</div>
+          <div><h3>学习计划</h3><span class="tag tag-green">自适应规划</span></div>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="trigger">触发词：学习计划 / 规划 / 安排</div>
+        <div class="body">
+          <p><strong>三阶段模型：</strong></p>
+          <p>• 基础巩固（&gt;60天）：方法掌握 + 材料精读</p>
+          <p>• 提分突破（30-60天）：弱项专练 + 套卷训练</p>
+          <p>• 冲刺拔高（&lt;30天）：全真模考 + 查漏补缺</p>
+          <p style="margin-top:8px"><strong>自适应：</strong>某题型连续高分 → 降低频次加练弱项；持续低分 → 增加专项训练。</p>
+        </div>
+      </div>
+
+      <div class="mod-card" data-mod="daily">
+        <div class="head">
+          <div class="icon ic-orange">📝</div>
+          <div><h3>每日练习</h3><span class="tag tag-orange">动态推送</span></div>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="trigger">触发词：今天练什么 / 每日任务</div>
+        <div class="body">
+          <p><strong>推送逻辑：</strong></p>
+          <p>① 读取当前周计划 → ② 检查历史作答记录 → ③ 动态调整优先级</p>
+          <p style="margin-top:8px"><strong>调整规则：</strong></p>
+          <p>• 昨天弱项未达标 → 今日优先该题型</p>
+          <p>• 连续3天未练习 → 降低难度安排基础题</p>
+          <p>• 即将模考 → 安排轻量热身</p>
+        </div>
+      </div>
+
+      <div class="mod-card" data-mod="weak">
+        <div class="head">
+          <div class="icon ic-pink">🎯</div>
+          <div><h3>弱项专练</h3><span class="tag tag-pink">精准提分</span></div>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="trigger">触发词：弱项 / 薄弱 / 怎么提分</div>
+        <div class="body">
+          <p><strong>六种失分模式识别：</strong></p>
+          <p>① 找点不全 — 材料精读训练</p>
+          <p>② 展开不足 — 四要素展开法</p>
+          <p>③ 逻辑混乱 — 因果链梳理训练</p>
+          <p>④ 空泛笼统 — 对策落地公式</p>
+          <p>⑤ 格式不当 — 文种格式速记</p>
+          <p>⑥ 论证空洞 — 论据转化三步法</p>
+          <p style="margin-top:8px"><strong>特色：</strong>15分钟微练（找点速练/提纲速练/改写速练），适合碎片时间。</p>
+        </div>
+      </div>
+
+      <div class="mod-card" data-mod="sprint">
+        <div class="head">
+          <div class="icon ic-red">🔥</div>
+          <div><h3>考前冲刺</h3><span class="tag tag-red">倒计时引擎</span></div>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="trigger">触发词：冲刺 / 临考 / 突击</div>
+        <div class="body">
+          <p><strong>四阶段策略：</strong></p>
+          <p>• 30-21天：每周2套模考 + 逐题复盘</p>
+          <p>• 20-11天：每周3套 + 弱项微练 + 热点速记</p>
+          <p>• 10-4天：每天1套 + 错题回顾 + 模板默写</p>
+          <p>• 3-1天：轻量回顾 + 调整状态</p>
+          <p style="margin-top:8px"><strong>附赠：</strong>考场应急策略（时间不够/材料不懂/大作文没思路的应对方案）。</p>
+        </div>
+      </div>
+
+      <div class="mod-card" data-mod="topic">
+        <div class="head">
+          <div class="icon ic-purple">📌</div>
+          <div><h3>热点话题</h3><span class="tag tag-purple">素材积累</span></div>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="trigger">触发词：热点 / 话题 / 时政</div>
+        <div class="body">
+          <p><strong>话题卡片包含：</strong>话题概述、关键数据（标注来源）、多维分析、论据素材、万能句式、省考关联度评级。</p>
+          <p style="margin-top:8px"><strong>广东特色话题：</strong>粤港澳大湾区、百千万工程、制造业当家、绿美广东、数字湾区。</p>
+          <p style="margin-top:8px"><strong>更新机制：</strong>常规每周3-5张，考前30天每天1张速记卡。</p>
+        </div>
+      </div>
+
+      <div class="mod-card" data-mod="mock">
+        <div class="head">
+          <div class="icon ic-cyan">📋</div>
+          <div><h3>模考安排</h3><span class="tag tag-cyan">全真模拟</span></div>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="trigger">触发词：模考 / 模拟 / 全真</div>
+        <div class="body">
+          <p><strong>选卷原则：</strong>目标省份真题 → 同级省份真题 → 高质量模拟题，已做过的自动排除。</p>
+          <p style="margin-top:8px"><strong>模考报告：</strong>总分对比、逐题得分 vs 历史均分、进步亮点、仍需突破项、与目标分差距、最大提分空间分析。</p>
+        </div>
+      </div>
+
+      <div class="mod-card" data-mod="kb">
+        <div class="head">
+          <div class="icon ic-blue">📚</div>
+          <div><h3>材料知识库</h3><span class="tag tag-blue">RAG 检索</span></div>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="trigger">触发词：检索 / 查资料 / 找素材</div>
+        <div class="body">
+          <p><strong>核心能力：</strong>自研 TF-IDF 向量检索引擎，对申论材料库做语义检索，输入任意关键词即返回最相关材料片段。</p>
+          <p style="margin-top:8px"><strong>技术实现：</strong>jieba 中文分词 → 词频 TF 统计 → 逆文档频率 IDF 加权 → 余弦相似度匹配，零外部依赖纯 Python 实现。</p>
+          <p style="margin-top:8px"><strong>知识覆盖：</strong>乡村振兴、经济发展、政府治理、生态文明、民生保障等分类，内置 10 篇高质量申论素材，支持持续扩充。</p>
+          <p style="margin-top:8px"><strong>扩展价值：</strong>为 Agent 提供外部知识增强（RAG），使作答素材调用不再局限于模型内置知识。</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: radar -->
+<section id="radar">
+  <div class="container">
+    <div class="section-title">
+      <h2>能力诊断雷达</h2>
+      <p>入班诊断输出的五维能力评估模型（示例数据）</p>
+    </div>
+    <div class="radar-wrap">
+      <svg class="radar-svg" viewBox="0 0 400 400" id="radarSvg"></svg>
+      <div class="radar-legend">
+        <span><span class="dot" style="background:var(--accent)"></span>归纳概括</span>
+        <span><span class="dot" style="background:var(--green)"></span>综合分析</span>
+        <span><span class="dot" style="background:var(--orange)"></span>提出对策</span>
+        <span><span class="dot" style="background:var(--pink)"></span>贯彻执行</span>
+        <span><span class="dot" style="background:var(--purple)"></span>申发论述</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: demo -->
+<section id="demo" style="background:var(--surface)">
+  <div class="container">
+    <div class="section-title">
+      <h2>交互演示</h2>
+      <p>模拟真实用户与 AI Agent 的对话场景</p>
+    </div>
+    <div class="demo-wrap">
+      <div class="demo-header">
+        <div class="dot"></div>
+        <span>申论备考管家</span>
+      </div>
+      <div class="demo-chat" id="chatArea"></div>
+      <div class="demo-btns" id="demoBtns">
+        <button data-demo="daily" data-primary-action>今天练什么</button>
+        <button data-demo="weak">弱项分析</button>
+        <button data-demo="topic">申论热点</button>
+        <button data-demo="sprint">冲刺计划</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: flow -->
+<section id="flow">
+  <div class="container">
+    <div class="section-title">
+      <h2>用户旅程</h2>
+      <p>从入班到上考场的完整备考路径</p>
+    </div>
+    <div class="flow-timeline">
+      <div class="flow-step">
+        <div class="num">1</div>
+        <div class="content">
+          <h4>入班诊断</h4>
+          <p>完成五道诊断题，AI 自动批改并输出能力雷达图，定位当前水平和最弱题型。</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="num">2</div>
+        <div class="content">
+          <h4>生成学习计划</h4>
+          <p>根据诊断结果、可用时间和目标岗位，自动生成周计划。每日推送当天练习内容。</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="num">3</div>
+        <div class="content">
+          <h4>每日练习 + 批改</h4>
+          <p>用户说"今天练什么"获得当日题目，作答后自动调用评分引擎批改，逐点诊断失分原因。</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="num">4</div>
+        <div class="content">
+          <h4>弱项突破</h4>
+          <p>系统持续追踪失分模式，推送针对性专练和15分钟微练，精准提升薄弱环节。</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="num">5</div>
+        <div class="content">
+          <h4>模考实战</h4>
+          <p>全真模考后系统生成详细报告：逐题得分对比、进步趋势、与目标分差距、下周调整建议。</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="num">6</div>
+        <div class="content">
+          <h4>考前冲刺</h4>
+          <p>倒计时策略引擎自动切换冲刺模式：模考密集 → 强化突破 → 模拟冲刺 → 调整休息。</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="num">7</div>
+        <div class="content">
+          <h4>上考场</h4>
+          <p>带着清晰的策略、背熟的格式模板和热点素材，稳定发挥。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: tech -->
+<section id="tech" style="background:var(--surface)">
+  <div class="container">
+    <div class="section-title">
+      <h2>技术栈</h2>
+      <p>项目使用的核心技术与工具</p>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-item">
+        <div class="tech-icon">🤖</div>
+        <h4>LLM Agent</h4>
+        <p>大语言模型驱动的自主任务执行</p>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon">🧩</div>
+        <h4>Skill 架构</h4>
+        <p>模块化技能系统，可插拔设计</p>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon">💾</div>
+        <h4>SQLite</h4>
+        <p>作答记录与评分数据持久化</p>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon">🔍</div>
+        <h4>RAG 检索</h4>
+        <p>自研 TF-IDF 向量检索，材料知识库语义匹配</p>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon">📊</div>
+        <h4>评分引擎</h4>
+        <p>五档定档制 + 逐点计分系统</p>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon">⏰</div>
+        <h4>定时任务</h4>
+        <p>每日练习推送与计划提醒</p>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon">🧠</div>
+        <h4>长期记忆</h4>
+        <p>用户画像与备考状态云端持久化</p>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon">📈</div>
+        <h4>数据驱动</h4>
+        <p>基于历史评分的自适应调整</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: innovation -->
+<section id="innovation">
+  <div class="container">
+    <div class="section-title">
+      <h2>项目创新点</h2>
+      <p>区别于传统备考工具的核心优势</p>
+    </div>
+    <div class="inno-list">
+      <div class="inno-item">
+        <h4>管理与评分分离的双层架构</h4>
+        <p>备考管理层专注策略和规划，评分引擎层复用已有的专业申论复盘技能（包含五档定档制、逐点计分、覆盖证据护栏等完整评分体系），避免重复造轮子。</p>
+      </div>
+      <div class="inno-item">
+        <h4>六种失分模式的精准识别</h4>
+        <p>从历史评分数据中自动提取失分模式（找点不全/展开不足/逻辑混乱/空泛笼统/格式不当/论证空洞），推送针对性三级递进训练方案。</p>
+      </div>
+      <div class="inno-item">
+        <h4>自适应学习计划引擎</h4>
+        <p>根据诊断结果、实际完成情况和评分趋势动态调整周计划，连续高分的题型降频、持续低分的题型加练，实现真正的个性化备考。</p>
+      </div>
+      <div class="inno-item">
+        <h4>倒计时冲刺策略引擎</h4>
+        <p>按距考试天数自动切换四阶段策略（模考密集→强化突破→模拟冲刺→调整休息），附带考场应急策略和常见失分陷阱提醒。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: footer -->
+<div class="footer">
+  <p>申论备考全流程管家 · AI Agent 毕业设计 · 2026</p>
+  <p style="margin-top:4px">基于千问大模型 · 模块化 Skill 架构</p>
+</div>
+
+<script>
+/* SECTION: modules-toggle */
+document.getElementById('modGrid').addEventListener('click', function(e) {
+  var card = e.target.closest('.mod-card');
+  if (!card) return;
+  card.classList.toggle('open');
+});
+
+/* SECTION: radar-chart */
+(function() {
+  var svg = document.getElementById('radarSvg');
+  var cx = 200, cy = 200, maxR = 150;
+  var labels = ['归纳概括','综合分析','提出对策','贯彻执行','申发论述'];
+  var values = [0.75, 0.60, 0.55, 0.70, 0.50];
+  var colors = ['#3b82f6','#10b981','#f59e0b','#ec4899','#8b5cf6'];
+  var n = labels.length;
+
+  function polar(i, r) {
+    var angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+    return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+  }
+
+  // grid rings
+  for (var ring = 1; ring <= 4; ring++) {
+    var r = maxR * ring / 4;
+    var pts = [];
+    for (var i = 0; i < n; i++) { var p = polar(i, r); pts.push(p.x + ',' + p.y); }
+    var poly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    poly.setAttribute('points', pts.join(' '));
+    poly.setAttribute('fill', 'none');
+    poly.setAttribute('stroke', '#2a3456');
+    poly.setAttribute('stroke-width', '1');
+    svg.appendChild(poly);
+  }
+
+  // axes
+  for (var i = 0; i < n; i++) {
+    var p = polar(i, maxR);
+    var line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', cx); line.setAttribute('y1', cy);
+    line.setAttribute('x2', p.x); line.setAttribute('y2', p.y);
+    line.setAttribute('stroke', '#2a3456'); line.setAttribute('stroke-width', '1');
+    svg.appendChild(line);
+  }
+
+  // data polygon
+  var dataPts = [];
+  for (var i = 0; i < n; i++) {
+    var p = polar(i, maxR * values[i]);
+    dataPts.push(p.x + ',' + p.y);
+  }
+  var dataPoly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  dataPoly.setAttribute('points', dataPts.join(' '));
+  dataPoly.setAttribute('fill', 'rgba(59,130,246,0.15)');
+  dataPoly.setAttribute('stroke', '#3b82f6');
+  dataPoly.setAttribute('stroke-width', '2');
+  svg.appendChild(dataPoly);
+
+  // data dots + labels
+  for (var i = 0; i < n; i++) {
+    var p = polar(i, maxR * values[i]);
+    var circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx', p.x); circle.setAttribute('cy', p.y);
+    circle.setAttribute('r', '5'); circle.setAttribute('fill', colors[i]);
+    svg.appendChild(circle);
+
+    var lp = polar(i, maxR + 24);
+    var text = document.createElementNS('http://www.w3.org/2000/svg','text');
+    text.setAttribute('x', lp.x); text.setAttribute('y', lp.y);
+    text.setAttribute('text-anchor', 'middle'); text.setAttribute('dominant-baseline', 'central');
+    text.setAttribute('fill', '#94a3b8'); text.setAttribute('font-size', '12');
+    text.textContent = labels[i] + ' ' + Math.round(values[i]*100) + '%';
+    svg.appendChild(text);
+  }
+})();
+
+/* =====================================================================
+ * 申论备考管家 — 前后端对接脚本
+ * 用法：在原 HTML 中删掉 demo-chat 那一段预设对话逻辑，
+ *       并在页面 body 结束前引入外部脚本文件即可。
+ *
+ * 后端地址默认 http://127.0.0.1:5000，可通过修改 API_BASE 调整。
+ * ===================================================================== */
+
+(function () {
+  'use strict';
+
+  // 本地用 file:// 打开时连本机 5000 端口；部署到云端（http/https）时走同源，自动适配
+  var API_BASE = (function () {
+    if (location.protocol === 'file:') return 'http://127.0.0.1:5000';
+    return location.origin;
+  })();
+  var TOKEN_KEY = 'shenglun_token';
+  var USER_KEY = 'shenglun_user';
+
+  /* -------------------------------------------------- 状态 */
+  var state = {
+    token: localStorage.getItem(TOKEN_KEY) || '',
+    username: localStorage.getItem(USER_KEY) || '',
+    currentQuestion: null,   // 当前推送的题目
+    awaitingAnswer: false,   // 是否处于「等用户提交答案」状态
+    busy: false
+  };
+
+  function saveAuth(token, username) {
+    state.token = token || '';
+    state.username = username || '';
+    if (token) {
+      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(USER_KEY, username);
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+    }
+  }
+
+  /* -------------------------------------------------- DOM */
+  var chatArea = document.getElementById('chatArea');
+  var demoBtnsEl = document.getElementById('demoBtns');
+
+  function addMsg(role, text) {
+    var div = document.createElement('div');
+    div.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+    div.textContent = text;
+    div.style.whiteSpace = 'pre-wrap';
+    chatArea.appendChild(div);
+    chatArea.scrollTop = chatArea.scrollHeight;
+    return div;
+  }
+
+  function addTyping() {
+    var div = addMsg('bot', '正在处理…');
+    div.dataset.typing = '1';
+    return div;
+  }
+
+  function removeTyping(div) {
+    if (div && div.parentNode) div.parentNode.removeChild(div);
+  }
+
+  function setInputEnabled(enabled) {
+    var ta = document.getElementById('answerInput');
+    var btn = document.getElementById('sendBtn');
+    if (ta) ta.disabled = !enabled;
+    if (btn) btn.disabled = !enabled;
+  }
+
+  /* -------------------------------------------------- 请求封装 */
+  function request(path, options) {
+    options = options || {};
+    var headers = { 'Content-Type': 'application/json' };
+    if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+
+    return fetch(API_BASE + path, {
+      method: options.method || 'GET',
+      headers: headers,
+      body: options.body ? JSON.stringify(options.body) : undefined
+    }).then(function (resp) {
+      return resp.json().catch(function () { return { ok: false, error: '后端返回内容无法解析（HTTP ' + resp.status + '）' }; })
+        .then(function (data) {
+          if (!resp.ok || data.ok === false) {
+            var err = new Error(data.error || ('请求失败 HTTP ' + resp.status));
+            err.status = resp.status;
+            throw err;
+          }
+          return data;
+        });
+    });
+  }
+
+  /* -------------------------------------------------- 输入条（动态注入） */
+  function injectComposer() {
+    if (document.getElementById('answerInput')) return;
+
+    var bar = document.createElement('div');
+    bar.style.cssText = 'padding:12px 20px;border-top:1px solid var(--border);' +
+      'display:flex;gap:8px;align-items:flex-start;background:var(--surface)';
+
+    bar.innerHTML =
+      '<textarea id="answerInput" rows="3" placeholder="在此粘贴你的申论作答，Ctrl+Enter 提交…"' +
+      ' style="flex:1;resize:vertical;background:var(--card);color:var(--text);' +
+      'border:1px solid var(--border);border-radius:8px;padding:10px 12px;' +
+      'font-size:.875rem;font-family:inherit;line-height:1.6;outline:none"></textarea>' +
+      '<button id="sendBtn" style="padding:10px 18px;border-radius:8px;border:none;' +
+      'background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;' +
+      'cursor:pointer;font-size:.875rem;font-weight:600;white-space:nowrap">提交批改</button>';
+
+    demoBtnsEl.parentNode.insertBefore(bar, demoBtnsEl.nextSibling);
+
+    var ta = document.getElementById('answerInput');
+    document.getElementById('sendBtn').addEventListener('click', submitAnswer);
+    ta.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') submitAnswer();
+    });
+  }
+
+  /* -------------------------------------------------- 登录 / 注册 */
+  function ensureLogin() {
+    if (state.token && state.username) {
+      return Promise.resolve();
+    }
+    // 演示用：自动生成一个游客账号，首次自动注册，之后自动登录
+    var guest = 'demo_user';
+    var pwd = 'demo123456';
+
+    return request('/api/login', { method: 'POST', body: { username: guest, password: pwd } })
+      .then(function (d) { saveAuth(d.token, d.user.username); })
+      .catch(function (err) {
+        if (err.status === 401) {
+          return request('/api/register', { method: 'POST', body: { username: guest, password: pwd } })
+            .then(function (d) { saveAuth(d.token, d.user.username); });
+        }
+        throw err;
+      })
+      .then(function () {
+        addMsg('bot', '✅ 已以「' + state.username + '」身份登录，作答记录会自动保存。');
+      });
+  }
+
+  /* -------------------------------------------------- 业务流程 */
+  function loadDailyTask() {
+    if (state.busy) return;
+    state.busy = true;
+    var typing = addTyping();
+    setInputEnabled(false);
+
+    ensureLogin()
+      .then(function () { return request('/api/daily-task'); })
+      .then(function (d) {
+        removeTyping(typing);
+        var q = d.question;
+        state.currentQuestion = q;
+        state.awaitingAnswer = true;
+
+        addMsg('user', '今天练什么？');
+        addMsg('bot',
+          '📝 今日练习\n\n' +
+          '【题型】' + q.type + '\n' +
+          '【题目】' + q.prompt + '\n' +
+          '【满分】' + q.max_score + ' 分　【字数】不超过 ' + q.word_limit + ' 字\n\n' +
+          '【给定资料】\n' + q.material + '\n\n' +
+          '👉 请在下方输入框粘贴你的作答，点击「提交批改」。'
+        );
+
+        injectComposer();
+        setInputEnabled(true);
+        var ta = document.getElementById('answerInput');
+        if (ta) ta.focus();
+      })
+      .catch(function (err) {
+        removeTyping(typing);
+        addMsg('bot', '❌ 获取题目失败：' + err.message + '\n请确认后端已启动（python run.py），且地址为 ' + API_BASE);
+        setInputEnabled(true);
+      })
+      .finally(function () { state.busy = false; });
+  }
+
+  function submitAnswer() {
+    var ta = document.getElementById('answerInput');
+    var text = ta ? ta.value.trim() : '';
+
+    if (state.busy) return;
+    if (!state.currentQuestion) {
+      addMsg('bot', '⚠️ 请先点击「今天练什么」获取题目。');
+      return;
+    }
+    if (!text) {
+      addMsg('bot', '⚠️ 作答内容不能为空。');
+      return;
+    }
+
+    state.busy = true;
+    setInputEnabled(false);
+    addMsg('user', text);
+    var typing = addTyping();
+    typing.textContent = '正在调用评分引擎批改…';
+
+    request('/api/submit-answer', {
+      method: 'POST',
+      body: { question_id: state.currentQuestion.id, answer: text }
+    })
+      .then(function (d) {
+        removeTyping(typing);
+        var engineLabel = d.engine === 'llm-agent' ? '大模型批改 · 已调用知识库检索' : (d.engine === 'llm' ? '大模型批改' : '规则引擎降级评分');
+
+        addMsg('bot',
+          '✅ 批改完成（' + engineLabel + '）\n\n' +
+          '【得分】' + d.score + ' / ' + d.max_score + '　【定档】' + (d.grade || '-') + '\n\n' +
+          (d.comment || '') +
+          '\n\n📌 记录已保存，点击「我的作答记录」可查看历史。'
+        );
+
+        ta.value = '';
+        state.awaitingAnswer = false;
+        setInputEnabled(true);
+      })
+      .catch(function (err) {
+        removeTyping(typing);
+        if (err.status === 401) {
+          saveAuth('', '');
+          addMsg('bot', '❌ 登录已过期，请再次点击「今天练什么」重新登录。');
+        } else {
+          addMsg('bot', '❌ 提交失败：' + err.message);
+        }
+        setInputEnabled(true);
+      })
+      .finally(function () { state.busy = false; });
+  }
+
+  function loadWeakAnalysis() {
+    if (state.busy) return;
+    state.busy = true;
+    var typing = addTyping();
+
+    ensureLogin()
+      .then(function () { return request('/api/weak-analysis'); })
+      .then(function (d) {
+        removeTyping(typing);
+        addMsg('user', '弱项分析');
+        addMsg('bot', d.analysis || d.message);
+
+        if (d.question) {
+          state.currentQuestion = d.question;
+          state.awaitingAnswer = true;
+          addMsg('bot',
+            '📝 专项练习\n\n' +
+            '【题型】' + d.question.type + '\n' +
+            '【题目】' + d.question.prompt + '\n' +
+            '【满分】' + d.question.max_score + ' 分　【字数】不超过 ' + d.question.word_limit + ' 字\n\n' +
+            '【给定资料】\n' + d.question.material + '\n\n' +
+            '👉 请在下方输入框粘贴你的作答，点击「提交批改」。'
+          );
+          injectComposer();
+          setInputEnabled(true);
+          var ta = document.getElementById('answerInput');
+          if (ta) ta.focus();
+        }
+      })
+      .catch(function (err) {
+        removeTyping(typing);
+        addMsg('bot', '❌ 弱项分析失败：' + err.message);
+      })
+      .finally(function () {
+        state.busy = false;
+      });
+  }
+
+  function loadHistory() {
+    if (state.busy) return;
+    state.busy = true;
+    var typing = addTyping();
+
+    ensureLogin()
+      .then(function () { return request('/api/history?limit=10'); })
+      .then(function (d) {
+        removeTyping(typing);
+
+        if (!d.total) {
+          addMsg('user', '我的作答记录');
+          addMsg('bot', '📊 你还没有作答记录，先点「今天练什么」开始练习吧。');
+          return;
+        }
+
+        var lines = d.records.map(function (r, i) {
+          return (i + 1) + '. [' + r.submitted_at + '] ' +
+            (r.question_type || '') + ' · ' +
+            r.score + '/' + r.max_score + ' (' + (r.grade || '-') + ') ' +
+            (r.engine === 'llm' || r.engine === 'llm-agent' ? '🤖' : '⚙️') + '\n   ' + r.question_title;
+        });
+
+        var stats = (d.type_stats || []).map(function (s) {
+          return '• ' + s.question_type + '：' + s.count + ' 次，平均 ' +
+            s.avg_score + '/' + s.max_score + '（得分率 ' + Math.round(s.avg_ratio * 100) + '%）';
+        });
+
+        addMsg('user', '我的作答记录');
+        addMsg('bot',
+          '📊 历史作答（共 ' + d.total + ' 次，总均分 ' + d.avg_score + '）\n\n' +
+          '【分题型统计】\n' + (stats.join('\n') || '暂无') +
+          '\n\n【最近记录】\n' + lines.join('\n')
+        );
+      })
+      .catch(function (err) {
+        removeTyping(typing);
+        addMsg('bot', '❌ 获取历史记录失败：' + err.message);
+      })
+      .finally(function () { state.busy = false; });
+  }
+
+  /* -------------------------------------------------- 按钮接线 */
+
+  function searchKB() {
+    if (state.busy) return;
+    addMsg('user', '🔍 知识库检索');
+    function ensureSearchBar() {
+      if (document.getElementById('kbSearchInput')) return;
+      var bar = document.createElement('div');
+      bar.style.cssText = 'padding:12px 20px;border-top:1px solid var(--border);' +
+        'display:flex;gap:8px;align-items:flex-start;background:var(--surface)';
+      bar.innerHTML =
+        '<textarea id="kbSearchInput" rows="1" placeholder="输入关键词搜索知识库..." ' +
+        'style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:8px;' +
+        'font-size:14px;resize:none;font-family:inherit;min-height:40px"></textarea>' +
+        '<button id="kbSearchSend" style="' +
+        'padding:8px 16px;background:var(--accent);color:#fff;border:none;' +
+        'border-radius:8px;font-size:14px;cursor:pointer;white-space:nowrap;min-height:40px">' +
+        '搜索</button>';
+      demoBtnsEl.parentNode.insertBefore(bar, demoBtnsEl.nextSibling);
+      document.getElementById('kbSearchSend').addEventListener('click', function () {
+        var q = document.getElementById('kbSearchInput').value.trim();
+        if (!q) { addMsg('bot', '⚠️ 请输入搜索关键词。'); return; }
+        if (state.busy) return;
+        state.busy = true;
+        var typing = addTyping();
+        typing.textContent = '正在检索知识库...';
+        request('/api/knowledge/search?q=' + encodeURIComponent(q) + '&top_k=5')
+          .then(function (d) {
+            removeTyping(typing);
+            if (!d.total) {
+              addMsg('bot', '🔍 未找到与「' + q + '」相关的材料。\n可以尝试换个关键词，或点击「申论热点」查看预设话题。');
+              return;
+            }
+            var resultText = d.results.map(function (r, i) {
+              return '📄 ' + (i + 1) + '. ' + (r.title ? '【' + r.title + '】' : '')
+                + (r.category ? '（' + r.category + '）' : '') + '\n' + r.content;
+            }).join('\n\n');
+            addMsg('bot', '🔍 知识库检索结果（' + d.total + ' 条匹配）\n\n' + resultText);
+          })
+          .catch(function (err) {
+            removeTyping(typing);
+            addMsg('bot', '❌ 检索失败：' + err.message);
+          })
+          .finally(function () { state.busy = false; });
+      });
+      document.getElementById('kbSearchInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('kbSearchSend').click(); }
+      });
+      setTimeout(function () { document.getElementById('kbSearchInput').focus(); }, 100);
+    }
+    ensureSearchBar();
+    var ta = document.getElementById('kbSearchInput');
+    if (ta) { ta.value = ''; ta.focus(); }
+  }
+
+  function freeGrade() {
+    if (state.busy) return;
+    addMsg('user', '📝 自由批改');
+    function ensureFreeGradePanel() {
+      if (document.getElementById('fgPanel')) return;
+      var panel = document.createElement('div');
+      panel.id = 'fgPanel';
+      panel.style.cssText = 'padding:12px 20px;border-top:1px solid var(--border);background:var(--surface)';
+      panel.innerHTML =
+        '<div style="margin-bottom:8px;font-size:13px;color:var(--hint)">📋 题目内容（粘贴你纸质的题目/材料）</div>' +
+        '<textarea id="fgQuestion" rows="4" placeholder="在此粘贴申论题目或给定材料..." ' +
+        'style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;' +
+        'font-size:14px;font-family:inherit;resize:vertical;box-sizing:border-box;margin-bottom:12px"></textarea>' +
+        '<div style="margin-bottom:8px;font-size:13px;color:var(--hint)">✏️ 你的作答（粘贴你手写的答案）</div>' +
+        '<textarea id="fgAnswer" rows="6" placeholder="在此粘贴你写的答案..." ' +
+        'style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;' +
+        'font-size:14px;font-family:inherit;resize:vertical;box-sizing:border-box;margin-bottom:12px"></textarea>' +
+        '<button id="fgSubmit" style="' +
+        'padding:10px 24px;background:var(--accent);color:#fff;border:none;' +
+        'border-radius:8px;font-size:14px;cursor:pointer">提交批改</button>';
+      demoBtnsEl.parentNode.insertBefore(panel, demoBtnsEl.nextSibling);
+
+      document.getElementById('fgSubmit').addEventListener('click', function () {
+        var q = document.getElementById('fgQuestion').value.trim();
+        var a = document.getElementById('fgAnswer').value.trim();
+        if (!q) { addMsg('bot', '⚠️ 请先粘贴题目内容。'); return; }
+        if (!a) { addMsg('bot', '⚠️ 请先粘贴你的作答。'); return; }
+        if (state.busy) return;
+        state.busy = true;
+        var typing = addTyping();
+        typing.textContent = '正在批改...';
+       request('/api/free-grade', {
+  method: 'POST',
+  body: { question: q, answer: a }
+})
+          .then(function (d) {
+            removeTyping(typing);
+            addMsg('bot',
+              '📊 批改结果\n\n' +
+              '得分：' + d.score + '/' + d.max_score + '（' + d.grade + '）\n' +
+              '引擎：' + (d.engine === 'llm-agent' ? '大模型精细批改（含知识库检索）' : (d.engine === 'llm' ? '大模型精细批改' : '规则引擎')) + '\n\n' +
+              d.comment
+            );
+          })
+          .catch(function (err) {
+            removeTyping(typing);
+            addMsg('bot', '❌ 批改失败：' + err.message);
+          })
+          .finally(function () { state.busy = false; });
+      });
+    }
+    ensureFreeGradePanel();
+    document.getElementById('fgQuestion').focus();
+  }
+
+  // 保留原有演示按钮的文案，改为触发真实接口
+  var actionMap = {
+    daily: loadDailyTask,
+    weak: loadWeakAnalysis,
+    topic: function () {
+      if (state.busy) return;
+      state.busy = true;
+      var typing = addTyping();
+      addMsg('user', '申论热点');
+      request('/api/hot-topic')
+        .then(function (d) {
+          removeTyping(typing);
+          var t = d.topic;
+          addMsg('bot',
+            '🔥 申论热点 · ' + t.category + '\n\n' +
+            '【话题】' + t.title + '\n\n' +
+            '【背景】\n' + t.background + '\n\n' +
+            '【核心要点】\n' + t.key_points.map(function (p, i) { return (i + 1) + '. ' + p; }).join('\n') + '\n\n' +
+            '【申论命题角度】\n' + t.essay_angle + '\n\n' +
+            '【相关政策】\n' + t.related_policies
+          );
+        })
+        .catch(function (err) {
+          removeTyping(typing);
+          addMsg('bot', '❌ 获取热点失败：' + err.message);
+        })
+        .finally(function () { state.busy = false; });
+    },
+    sprint: function () {
+      if (state.busy) return;
+      state.busy = true;
+      var typing = addTyping();
+      addMsg('user', '冲刺计划');
+      request('/api/sprint-plan')
+        .then(function (d) {
+          removeTyping(typing);
+          var p = d.plan;
+          var overview = p.stages_overview.map(function (s) {
+            return s.range + ' → ' + s.name + '（' + s.focus + '）';
+          }).join('\n');
+          addMsg('bot',
+            '🔥 冲刺计划 · ' + p.stage + '\n\n' +
+            '距考试 ' + p.days_left + ' 天\n\n' +
+            p.detail + '\n\n' +
+            '📌 小贴士：' + p.tip + '\n\n' +
+            '📋 全阶段总览：\n' + overview
+          );
+        })
+        .catch(function (err) {
+          removeTyping(typing);
+          addMsg('bot', '❌ 获取冲刺计划失败：' + err.message);
+        })
+        .finally(function () { state.busy = false; });
+    }
+  };
+
+  // 追加一个「我的作答记录」按钮
+  var histBtn = document.createElement('button');
+  histBtn.textContent = '我的作答记录';
+  histBtn.dataset.demo = 'history';
+  demoBtnsEl.appendChild(histBtn);
+  actionMap.history = loadHistory;
+
+  // 追加「知识库检索」按钮
+  var kbBtn = document.createElement('button');
+  kbBtn.textContent = '知识库检索';
+  kbBtn.dataset.demo = 'kb_search';
+  demoBtnsEl.appendChild(kbBtn);
+  actionMap.kb_search = searchKB;
+
+  // 追加「自由批改」按钮
+  var fgBtn = document.createElement('button');
+  fgBtn.textContent = '自由批改';
+  fgBtn.dataset.demo = 'free_grade';
+  demoBtnsEl.appendChild(fgBtn);
+  actionMap.free_grade = freeGrade;
+
+  demoBtnsEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn || !btn.dataset.demo) return;
+    var fn = actionMap[btn.dataset.demo];
+    if (!fn) return;
+
+    var btns = demoBtnsEl.querySelectorAll('button');
+    btns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+
+    chatArea.innerHTML = '';
+    fn();
+  });
+
+  /* -------------------------------------------------- 启动 */
+  // 先探活，后端不在线时给出明确提示，而不是静默失败
+  fetch(API_BASE + '/api/health')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      addMsg('bot',
+        '🟢 后端已连接（' + API_BASE + '）\n' +
+        '评分引擎：' + (d.llm_enabled ? '大模型批改（DeepSeek）' : '规则引擎降级评分（未配置 API Key）') + '\n\n' +
+        '点击「今天练什么」开始练习。'
+      );
+    })
+    .catch(function () {
+      addMsg('bot',
+        '🔴 无法连接后端 ' + API_BASE + '\n\n' +
+        '请先在项目目录执行：\n' +
+        '  1. pip install -r requirements.txt\n' +
+        '  2. python run.py\n\n' +
+        '看到 Running on http://127.0.0.1:5000 后刷新本页面。'
+      );
+    });
+})();
+
+</script>
+
+</body>
+</html>
