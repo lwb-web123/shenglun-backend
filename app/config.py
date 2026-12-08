@@ -34,3 +34,10 @@ class Config:
     DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com").rstrip("/")
     DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
     LLM_TIMEOUT = _as_int(os.getenv("LLM_TIMEOUT", "60"), 60)
+
+    # 向量检索（Embedding）。DeepSeek 不提供 embedding，故默认接硅基流动 bge-m3。
+    # API_KEY 为空则自动降级为 TF-IDF 字面检索，功能不中断。
+    EMBEDDING_API_KEY = os.getenv("EMBEDDING_API_KEY", "").strip()
+    EMBEDDING_BASE_URL = os.getenv("EMBEDDING_BASE_URL", "https://api.siliconflow.cn/v1").rstrip("/")
+    EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")
+    EMBEDDING_TIMEOUT = _as_int(os.getenv("EMBEDDING_TIMEOUT", "30"), 30)

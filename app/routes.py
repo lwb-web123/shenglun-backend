@@ -14,6 +14,7 @@ from .auth import (
 from .grader import grade_answer
 from .models import AnswerRecord, User, db
 from .questions import get_question, get_sprint_plan, random_hot_topic, random_question
+from . import embedding
 from .knowledge_base import get_categories, get_stats, search
 
 logger = logging.getLogger(__name__)
@@ -445,14 +446,22 @@ def knowledge_search():
     except ValueError:
         top_k = 5
     top_k = max(1, min(top_k, 10))
-    results = search(query, top_k=top_k)
-    return jsonify({"ok": True, "query": query, "total": len(results), "results": results})
+    results, engine = search(query, top_k=top_k, with_engine=True)
+    return jsonify({
+        "ok": True,
+        "query": query,
+        "engine": engine,
+        "total": len(results),
+        "results": results,
+    })
 
 
 @api.get("/knowledge/stats")
 def knowledge_stats():
-    """知识库统计信息（内容量、分类等）。"""
-    return jsonify({"ok": True, "stats": get_stats()})
+    """知识库统计信息（内容量、分类、检索引擎状态等）。"""
+    stats = get_stats()
+    stats["retrieval"] = embedding.get_stats()
+    return jsonify({"ok": True, "stats": stats})
 
 
 @api.get("/knowledge/categories")

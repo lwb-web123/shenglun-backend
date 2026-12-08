@@ -23,6 +23,9 @@ _doc_tf = []
 _idf = {}
 _vocab = set()
 
+_doc_vectors = None
+_doc_vectors_key = None
+
 
 def _tokenize(text: str) -> list:
     """中文分词：使用 jieba 精准切词 + 二元字组补充召回。"""
@@ -48,7 +51,9 @@ def _compute_tf(tokens: list) -> dict:
 
 def _rebuild_index():
     """重建全文索引：TF-IDF 矩阵 + 词表。"""
-    global _doc_tf, _idf, _vocab
+    global _doc_tf, _idf, _vocab, _doc_vectors, _doc_vectors_key
+    _doc_vectors = None
+    _doc_vectors_key = None
     _doc_tf = []
     _idf = {}
     _vocab = set()
@@ -127,8 +132,62 @@ def _cosine_sim(vec_a: dict, vec_b: dict) -> float:
     return dot / (math.sqrt(norm_a) * math.sqrt(norm_b))
 
 
-def search(query: str, top_k: int = 5, category: Optional[str] = None) -> list:
-    """TF-IDF 检索知识库，返回最相关的 top_k 条材料。"""
+def _ensure_doc_vectors():
+    """惰性构建文档向量，失败返回 None（触发降级）。"""
+    global _doc_vectors, _doc_vectors_key
+    from . import embedding
+    if not embedding.is_enabled() or not _documents:
+        return None
+    key = len(_documents)
+    if _doc_vectors is not None and _doc_vectors_key == key:
+        return _doc_vectors
+    texts = [d.get("title", "") + "。" + d.get("content", "") for d in _documents]
+    vecs = embedding.embed_texts(texts)
+    if vecs is None:
+        return None
+    _doc_vectors = vecs
+    _doc_vectors_key = key
+    logger.info("文档向量已就绪: %d 篇 x %d 维", len(vecs), len(vecs[0]) if vecs else 0)
+    return vecs
+
+
+def _search_vector(query: str, top_k: int = 5, category: Optional[str] = None):
+    """语义向量检索。不具备条件或调用失败时返回 None，交由 TF-IDF 兜底。"""
+    from . import embedding
+    doc_vecs = _ensure_doc_vectors()
+    if doc_vecs is None:
+        return None
+    query_vecs = embedding.embed_texts([query])
+    if not query_vecs:
+        return None
+    qv = query_vecs[0]
+
+    scored = []
+    for idx, dv in enumerate(doc_vecs):
+        sim = embedding.cosine(qv, dv)
+        if sim > 0:
+            scored.append((idx, sim))
+    scored.sort(key=lambda x: x[1], reverse=True)
+
+    items = []
+    for idx, sim in scored:
+        doc = _documents[idx]
+        if category and doc.get("category", "") != category:
+            continue
+        items.append({
+            "content": doc["content"],
+            "title": doc["title"],
+            "category": doc.get("category", ""),
+            "source": doc.get("source", ""),
+            "score": round(sim, 4),
+        })
+        if len(items) >= top_k:
+            break
+    return items
+
+
+def _search_tfidf(query: str, top_k: int = 5, category: Optional[str] = None) -> list:
+    """TF-IDF 字面检索（原有实现，作为向量检索的兜底方案）。"""
     global _idf
     if not _documents:
         _load_from_disk()
@@ -173,10 +232,20 @@ def search(query: str, top_k: int = 5, category: Optional[str] = None) -> list:
             "title": doc["title"],
             "category": doc.get("category", ""),
             "source": doc.get("source", ""),
+            "score": round(score, 4),
         })
         if len(items) >= top_k:
             break
     return items
+
+
+def search(query: str, top_k: int = 5, category: Optional[str] = None, with_engine: bool = False):
+    """统一检索入口：优先向量语义检索，不可用时自动降级 TF-IDF。"""
+    items = _search_vector(query, top_k, category)
+    if items is not None:
+        return (items, "vector") if with_engine else items
+    items = _search_tfidf(query, top_k, category)
+    return (items, "tfidf") if with_engine else items
 
 
 def get_categories() -> list:
