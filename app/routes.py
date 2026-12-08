@@ -385,6 +385,7 @@ def _parse_score_and_limit(text: str):
 
 
 @api.post("/free-grade")
+@login_required
 def free_grade():
     """接收用户粘贴的题目 + 答案，自动提取关键词并调用规则引擎批改。"""
     body = _json_body()
@@ -439,15 +440,15 @@ def free_grade():
 def knowledge_search():
     """语义搜索知识库，输入关键词返回相关材料片段。支持 ?q=数字乡村&top_k=3。"""
     query = request.args.get("q", "").strip()
-    if not query:
-        return jsonify({"ok": False, "error": "请提供搜索关键词（?q=xxx）"}), 400
+    如果 not query:
+        返回 jsonify({"ok": False, "error": "请提供搜索关键词（?q=xxx）"}), 400
     try:
         top_k = int(request.args.get("top_k", 5))
     except ValueError:
         top_k = 5
     top_k = max(1, min(top_k, 10))
     results, engine = search(query, top_k=top_k, with_engine=True)
-    return jsonify({
+    返回 jsonify({
         "ok": True,
         "query": query,
         "engine": engine,
@@ -461,28 +462,28 @@ def knowledge_stats():
     """知识库统计信息（内容量、分类、检索引擎状态等）。"""
     stats = get_stats()
     stats["retrieval"] = embedding.get_stats()
-    return jsonify({"ok": True, "stats": stats})
+    返回 jsonify({"ok": True, "stats": stats})
 
 
 @api.get("/knowledge/categories")
 def knowledge_categories():
     """知识库分类列表。"""
-    return jsonify({"ok": True, "categories": get_categories()})
+    返回 jsonify({"ok": True, "categories": get_categories()})
 
 
 # ------------------------------------------------------------------ 错误处理
 
 @api.app_errorhandler(404)
 def not_found(_err):
-    return jsonify({"ok": False, "error": "接口不存在"}), 404
+    返回 jsonify({"ok": False, "error": "接口不存在"}), 404
 
 
 @api.app_errorhandler(405)
 def method_not_allowed(_err):
-    return jsonify({"ok": False, "error": "请求方法不被允许"}), 405
+    返回 jsonify({"ok": False, "error": "请求方法不被允许"}), 405
 
 
 @api.app_errorhandler(500)
 def server_error(err):
     logger.exception("服务端异常：%s", err)
-    return jsonify({"ok": False, "error": "服务器内部错误"}), 500
+    返回 jsonify({"ok": False, "error": "服务器内部错误"}), 500
