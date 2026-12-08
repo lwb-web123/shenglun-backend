@@ -1,0 +1,19 @@
+# 敏感配置
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 虚拟环境
+.venv/
+venv/
+
+# 数据库
+instance/*.db
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
+.vscode/
