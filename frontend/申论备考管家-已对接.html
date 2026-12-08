@@ -745,6 +745,8 @@ document.getElementById('modGrid').addEventListener('click', function(e) {
   }
 
   /* -------------------------------------------------- 请求封装 */
+  var AUTH_PATHS = { '/api/login': 1, '/api/register': 1 };
+
   function request(path, options) {
     options = options || {};
     var headers = { 'Content-Type': 'application/json' };
@@ -764,6 +766,15 @@ document.getElementById('modGrid').addEventListener('click', function(e) {
           }
           return data;
         });
+    }).catch(function (err) {
+      if (err.status === 401 && !options._retried && !AUTH_PATHS[path]) {
+        saveAuth('', '');
+        var retryOptions = {};
+        for (var k in options) { retryOptions[k] = options[k]; }
+        retryOptions._retried = true;
+        return ensureLogin().then(function () { return request(path, retryOptions); });
+      }
+      throw err;
     });
   }
 
